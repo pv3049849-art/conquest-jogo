@@ -32,6 +32,14 @@ const server = http.createServer((req, res) => {
       html = html.replace('<head>', '<head><script>window.__OWN_SERVER=1</script>');
       // faz o jogo usar ESTE servidor primeiro (no mesmo endereço, caminho /mqtt)
       html = html.replace('function mqttUrls(){', "function mqttUrls(){if(window.__OWN_SERVER)return [(location.protocol==='https:'?'wss://':'ws://')+location.host+'/mqtt'];");
+      // remove a aba de amigos: conexão somente por código
+      const i0 = html.indexOf('<div class="mc glass" id="friendsCard"');
+      const i1 = html.indexOf('<div id="st"', i0);
+      if (i0 > -1 && i1 > i0) html = html.slice(0, i0) + html.slice(i1);
+      // esconde o botão Convidar amigo (a conexão é só pelo código)
+      html = html.replace('</head>', '<style>#binvite{display:none!important}</style></head>');
+      // remove o retângulo amarelo e o texto "ÁREA DE MINERAÇÃO" do mapa
+      html = html.split("cx.fillStyle='rgba(150,110,60,.28)';cx.fillRect(mx0,my0,mx1-mx0,my1-my0);").join('').split("cx.fillText('\\u26CF\\uFE0F \\u00c1REA DE MINERA\\u00c7\\u00c3O',(mx0+mx1)/2,my0+22);").join('');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       res.end(html);
     });
